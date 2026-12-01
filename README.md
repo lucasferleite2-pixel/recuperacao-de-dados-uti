@@ -41,6 +41,20 @@ promete recuperação garantida.
 - Não inventa procedimento para modelo sem cobertura — diz "sem
   procedimento conhecido".
 
+## Ferramentas — funciona melhor com elas instaladas
+
+Como manual, a skill funciona em qualquer lugar. Mas quando o agente
+roda na máquina onde o disco está plugado, ela executa a parte lógica
+(SMART, imagem, hash, recuperação) em vez de só orientar — instale:
+
+```
+sudo apt install gddrescue testdisk sleuthkit smartmontools hdparm
+```
+
+Detalhes (o que cada ferramenta faz e as condições) em `SKILL.md`, na
+seção "Ferramentas". A parte física continua humana: nenhum software
+abre HD, solda ou troca cabeça.
+
 ## Fonte
 
 Método extraído do curso "Recuperação de Dados — UTI dos Dados" (Tom /

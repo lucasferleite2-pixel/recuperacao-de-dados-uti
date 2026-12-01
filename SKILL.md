@@ -66,6 +66,49 @@ recuperação garantida.** Há casos irrecuperáveis e a skill diz quais são.
 - **Não inventa procedimento para modelo sem cobertura.** Se o curso não
   cobre o modelo, diga "sem procedimento conhecido" em vez de improvisar.
 
+## Ferramentas — a skill funciona melhor com elas instaladas
+
+Como manual, esta skill funciona em qualquer lugar. Mas quando o agente
+roda na máquina onde o disco está fisicamente plugado, ela fica muito
+melhor: com as ferramentas abaixo instaladas, o agente executa ele mesmo
+a parte lógica — ler o SMART, gerar a imagem do disco, conferir o hash e
+rodar a recuperação (partição, carving, análise de sistema de arquivos)
+— em vez de só dizer ao humano o que fazer. **A parte física continua
+humana:** nenhum software abre HD, solda, troca cabeça ou opera PC3000.
+
+**Instalar tudo de uma vez (Ubuntu/Debian):**
+
+```
+sudo apt install gddrescue testdisk sleuthkit smartmontools hdparm
+```
+
+| Ferramenta | Para que serve | Pacote |
+|---|---|---|
+| `ddrescue` | Imagem de disco com falha — pula setores ruins, retoma com log, não trava no primeiro erro. **A ferramenta certa para gerar a imagem; `dd` comum não serve para disco falhando.** | `gddrescue` |
+| `testdisk` | Recuperação de partição e tabela de partição perdida. | `testdisk` |
+| `photorec` | Carving — recupera arquivos por assinatura quando não há mais sistema de arquivos. Vem junto com o testdisk. | `testdisk` |
+| `fls`, `icat`, `mmls` | Análise de sistema de arquivos (listar apagados, extrair por inode) — The Sleuth Kit. | `sleuthkit` |
+| `smartctl` | Saúde do disco (SMART): setores realocados, horas, temperatura, erros. | `smartmontools` |
+| `hdparm` | Comandos ATA e teste de leitura do disco. | `hdparm` |
+| `dd` | Imagem básica de disco saudável. Já vem no sistema — **não usar em disco com falha** (use o ddrescue). | — |
+| `foremost`, `scalpel` | Carving alternativo (opcional). | `foremost`, `scalpel` |
+| `extundelete` | Recuperar arquivos apagados em ext3/ext4 (opcional). | `extundelete` |
+
+**Condições para o modo executável funcionar:**
+
+- As ferramentas precisam rodar **na máquina onde o disco está
+  fisicamente plugado** — disco em outra máquina não é acessível ao
+  agente. O agente precisa de acesso ao terminal dessa máquina.
+- **Trava absoluta:** nunca rodar nada no original. Primeiro a imagem
+  (`ddrescue` com log), hash antes/depois, e só então trabalhar na
+  cópia. Um comando errado no original destrói dados para sempre.
+- As ferramentas do curso (R-Studio, UFS Explorer, DMDE, FTK Imager,
+  HDD SuperClone, Paladin) são em geral comerciais/Windows e não são
+  instaláveis por `apt` — os comandos acima são os equivalentes livres
+  em Linux para o agente executar. As ferramentas do curso continuam
+  documentadas em `references/recuperacao-logica.md` e
+  `references/ferramentas-e-precos.md`.
+
 ## Nunca faça isso
 
 Esta seção é tão importante quanto qualquer procedimento. Cada item aqui
