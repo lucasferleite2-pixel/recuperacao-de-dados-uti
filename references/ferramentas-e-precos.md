@@ -60,6 +60,10 @@ não como valores atuais.
   AliExpress) — **não funciona, não comprar/usar**.
 - Cabine de fluxo laminar — a do curso: ABS Filtex CompactFlow H80,
   classe 100.
+- Jogo de chaves completo (AliExpress) — HDs mais novos usam até 4
+  chaves diferentes só na tampa (inclui chaves especiais da cabeça de
+  leitura); recomendado para quem está começando. O link estava na
+  descrição do vídeo do curso e não foi recuperado da transcrição.
 
 ## Itens não confirmados — fora da skill como fato
 

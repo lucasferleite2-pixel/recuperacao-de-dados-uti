@@ -7,8 +7,19 @@ Ransomware não é vírus, é criptografia — sem mágica.
 - **NoMoreRansom + ID Ransomware** — primeiros recursos: identificar a
   variante e verificar se existe descriptografador público conhecido.
   (Nomes transcritos errados pelo Whisper como "NoMoreHandsome /
-  IDHandsome" — corrigido.)
-- **Shadow Copy** — verificar cópias de sombra do Windows.
+  IDHandsome" — corrigido.) No ID Ransomware, suba o bilhete de resgate
+  (.txt deixado pelo atacante) ou um arquivo criptografado de exemplo —
+  o site responde se já existe descriptografador ("vacina") para aquela
+  variante.
+- **Guardar os arquivos criptografados e rechecar depois.** Se não há
+  descriptografador hoje, pode haver amanhã: descriptografadores novos
+  surgem todos os dias, e as empresas de recuperação guardam os arquivos
+  do cliente e avisam quando sai a solução. Não apague os arquivos
+  criptografados por falta de solução imediata.
+- **Shadow Copy** — verificar cópias de sombra do Windows. **Ressalva:**
+  ransomwares mais recentes atacam/apagam o Shadow Copy — verifique, mas
+  não conte com ele; se não houver nenhuma data disponível, essa via
+  está fechada.
 - **Espaço não alocado** — arquivos podem sobreviver no espaço não
   alocado do disco.
 - **Chave na RAM** — se o servidor não foi desligado, a chave pode estar
@@ -36,4 +47,7 @@ Ransomware não é vírus, é criptografia — sem mágica.
 
 ## CD/DVD
 
-Polimento da camada protetora; kits simples + JFJ EZ Pro (raro).
+Polimento da camada protetora; kits simples + JFJ EZ Pro (raro). O
+problema do CD/DVD é ranhura: polir a camada protetora devolve o acesso
+do laser à gravação. **Limite: CD trincado ou quebrado não tem
+recuperação** — só ranhura na camada protetora se resolve com polimento.

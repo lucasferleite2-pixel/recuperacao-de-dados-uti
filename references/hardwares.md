@@ -91,8 +91,10 @@ cabine).
 - **Recuperação parcial** — Data Recover Tools → Data Explorer → Data
   Copy (Binary File) → target. **Atenção ao target: dois HDs USB
   parecidos — conferir o nº de série (via USB aparece o nº da case, não
-  do HD).** Target menor que o paciente (LBA 1953525168 vs 1953252567 —
-  diferença de 1 bloco já dispara o aviso). Create Head Map; FastCopy
+  do HD).** Target menor que o paciente (ex.: LBA 1953525168 vs
+  1953252567) — HDs do mesmo modelo saem de fábrica com alguns blocos a
+  mais ou a menos, e o software já avisa que o target é menor; o target
+  tem que ser igual ou maior que o paciente. Create Head Map; FastCopy
   para ignorar/pular setores; 500 setores para pular após erro; soft+hard
   reset; com a cabeça 0 ativa: blocos amarelos, lento, erros; desabilitar
   cabeça 0 + leitura reversa: velocidade boa, cópia funcionando.
@@ -162,6 +164,37 @@ utilitário vendor (WDC Marvel), limitar escopo (600 GB de 1 TB, cauda
 zerada), recuperação por árvore de arquivos/pasta (fotógrafo, 157 GB, 8
 cabeças), velocidades 45 KB/s–5,8 MB/s, casos de dias; banco de dados não
 tolera setor perdido.
+
+### Estratégia de extração em mídia degradada (casos reais, M10-A3)
+
+- **Testar se o fim do disco tem dados antes de montar o escopo.**
+  Setor lido com sucesso mas zerado = área sem dados (o cliente nunca
+  usou todo o disco). Não vale agredir o HD lendo área vazia: monte o
+  projeto só até onde há dados (ex.: 600 GB de um HD de 1 TB, com a
+  cauda zerada fora do escopo).
+- **Diagnóstico cabeça vs mídia: desabilitar uma cabeça por vez e olhar
+  a velocidade.** Se a velocidade sobe ao desabilitar uma cabeça, o
+  problema é aquela cabeça; se continua baixa com qualquer cabeça
+  desabilitada, é dano na mídia. No caso do curso, desabilitar as
+  cabeças 0, 3 e 2 em sequência não resolveu — a mídia estava ruim, não
+  uma cabeça específica.
+- **Ordem: ler primeiro com as cabeças boas, depois com as difíceis.**
+  Assim o HD é menos estressado e a maior parte dos dados sai antes de
+  forçar as áreas ruins.
+- **Novas passadas leem só o que faltou.** A imagem guarda os buracos
+  (setores pulados) e cada passada seguinte tenta só esses setores, com
+  error handling mais agressivo (mais tentativas, pular menos setores —
+  ex.: pular 3 blocos / 5 setores). Num caso de banco de dados, isso
+  levou a recuperação a mais de 95–98% dos dados.
+- **Quando a imagem completa é inviável, recupere por pasta.** Num HD
+  extremamente instável (fotógrafo, 157 GB, 8 cabeças), a cópia completa
+  levaria mais de um mês — o instrutor montou a árvore de arquivos e
+  recuperou só a pasta que o cliente precisava. É uma decisão comercial
+  tanto quanto técnica: informe o cliente antes.
+- **Casos de dias são normais aqui.** O primeiro caso do curso levou
+  mais de um dia (89% em dois dias), com velocidade média de 5,8 MB/s e
+  quedas para 45 KB/s nas áreas ruins. Não prometa prazo curto em mídia
+  degradada.
 
 ## PSI Clone (CPR Tools)
 

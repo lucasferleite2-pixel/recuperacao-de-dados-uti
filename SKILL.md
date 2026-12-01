@@ -109,6 +109,54 @@ sudo apt install gddrescue testdisk sleuthkit smartmontools hdparm
   documentadas em `references/recuperacao-logica.md` e
   `references/ferramentas-e-precos.md`.
 
+**Ordem de uso no fluxo lógico (modo executável)** — nesta ordem, e
+sempre na máquina onde o disco está plugado. `/dev/sdX` é o paciente;
+`/mnt/destino/` é outro disco, maior que o paciente, onde ficam a imagem
+e o log. **Nunca grave a imagem no próprio disco do paciente.**
+
+1. **Identificar e checar a saúde (só leitura):**
+   ```
+   lsblk -o NAME,SIZE,MODEL,SERIAL
+   sudo smartctl -a /dev/sdX        # SMART: realocados, pendentes, horas, erros
+   sudo hdparm -I /dev/sdX          # identificação ATA do disco
+   ```
+   Se o SMART mostra setores realocados/pendentes crescendo, ou o disco
+   faz barulho físico, pare aqui: imagem primeiro, sem insistir em
+   leitura direta.
+2. **Gerar a imagem (antes de qualquer outra coisa):**
+   ```
+   sudo ddrescue -d -r3 /dev/sdX /mnt/destino/imagem.img /mnt/destino/imagem.log
+   ```
+   `-d` = acesso direto, `-r3` = 3 tentativas por setor ruim, e o
+   `.log` permite retomar de onde parou (rode o mesmo comando de novo).
+   Se o início do disco tem muitos erros, faça uma passada reversa
+   depois: `sudo ddrescue -d -R /dev/sdX /mnt/destino/imagem.img
+   /mnt/destino/imagem.log`. **Nunca use `dd` comum em disco com
+   falha** — ele trava no primeiro erro e não retoma.
+3. **Hash da imagem (prova de integridade):**
+   ```
+   sha256sum /mnt/destino/imagem.img > /mnt/destino/imagem.sha256
+   ```
+   Guarde o hash; confira de novo (`sha256sum -c`) antes e depois de
+   qualquer trabalho sobre a imagem.
+4. **Trabalhar só na imagem, nunca no original:**
+   ```
+   testdisk /mnt/destino/imagem.img    # recuperar partição/tabela perdida
+   photorec /mnt/destino/imagem.img    # carving por assinatura
+   fls -r -o 2048 /mnt/destino/imagem.img   # listar arquivos (inclusive apagados)
+   icat -o 2048 /mnt/destino/imagem.img <inode>  # extrair um arquivo por inode
+   sudo mount -o ro,loop /mnt/destino/imagem.img /mnt/recuperado  # montar só-leitura
+   ```
+   O `-o 2048` é o offset da partição em setores (o valor exato sai do
+   `mmls /mnt/destino/imagem.img`). **Nunca rode `testdisk`,
+   `photorec`, `fsck` ou qualquer escrita apontando para `/dev/sdX`**
+   — só para o arquivo de imagem.
+5. **Só então decidir o próximo passo** (triagem em
+   `references/triagem-e-diagnostico.md`): se a imagem saiu íntegra e o
+   problema era lógico, a recuperação termina aqui; se o disco tem
+   sintoma físico, eletrônico ou de firmware, o caminho é a bancada ou
+   o hardware especializado — nada acima substitui isso.
+
 ## Nunca faça isso
 
 Esta seção é tão importante quanto qualquer procedimento. Cada item aqui
@@ -146,6 +194,13 @@ destrói dados ou inviabiliza a recuperação se violado.
    Use máquina de teste.
 10. **Não desligue uma máquina com ransomware** antes de capturar a RAM
     — a chave pode estar na memória. E não pague nem intermedie resgate.
+11. **Não ligue um equipamento com fonte de tensão diferente da
+    especificada.** Confira tensão e amperagem e etiquete as fontes: no
+    curso, a FR-100 (12V/5A) foi queimada porque ligaram nela a fonte da
+    Data Copy King (19V/4,74A) — as fontes se parecem e estavam juntas na
+    organização dos cabos. O sintoma foi o LED da fonte apagando ao
+    conectar (curto); o reparo está em
+    `references/recuperacao-logica.md` (caso real da FR-100).
 
 ## Como triar — o primeiro passo
 
@@ -304,6 +359,27 @@ SSDs novos, com arquiteturas novas e portas de terminal bloqueadas, podem
 não ter procedimento — diga "sem procedimento conhecido" em vez de
 improvisar.
 
+## Atendimento e mercado (contexto do curso)
+
+Para quem oferece o serviço — não é procedimento técnico, é como o
+mercado funciona, segundo o curso:
+
+- **Diagnóstico preciso exige o dispositivo em mãos.** Orçamento à
+  distância é impreciso: sem o HD na bancada não dá para saber se o
+  problema é lógico, eletrônico ou físico, nem estimar doador e custo
+  com segurança. Diga isso ao cliente antes de prometer valor ou prazo.
+- **Ponto de coleta não é laboratório.** No mercado brasileiro, poucas
+  empresas dominam a recuperação física; um mesmo dono pode ter 5–7
+  marcas, e os "pontos de coleta" pelo país apenas recebem o HD, que
+  viaja para o laboratório central. Quem recebe o dispositivo precisa
+  saber para onde ele vai de fato.
+- **Comece a atender com lógico + eletrônico.** O custo de ferramentas
+  nessas duas frentes é baixo comparado ao valor do serviço; a parte
+  física (cabine, ferramentas de head swap, estoque de doadores, treino)
+  exige investimento maior — o curso recomenda se capitalizar primeiro
+  com os casos mais simples, ganhando experiência antes de montar a
+  sala limpa.
+
 ## Ransomware e destruição segura
 
 Ver `references/ransomware-destruicao.md`. Ransomware não é vírus, é
@@ -342,6 +418,16 @@ por software com várias passadas.
   `references/pericia-referencia.md`; preços de 2020–2021 como valores
   atuais; qualquer conteúdo dos PDFs criptografados; promessa de
   recuperação garantida.
+- **Segunda passada de revisão (2026-12-01):** as 148 transcrições
+  foram rechecadas contra esta skill. Corrigida a nota do target menor
+  na MRT (a diferença de LBA citada não era de 1 bloco); adicionados o
+  caso real da FR-100 queimada por fonte errada, a estratégia de
+  extração em mídia degradada (diagnóstico cabeça vs mídia, ordem das
+  cabeças, teste de escopo), a prática de guardar os arquivos
+  criptografados e rechecar descriptografadores, o limite do CD
+  trincado/quebrado, a seção de atendimento/mercado e os comandos de
+  exemplo com travas no modo executável. Nada dos 3 PDFs criptografados
+  foi incluído.
 - **Viés do instrutor:** ele vende/nacionaliza as ferramentas que
   recomenda (Spark/DeepSpar). As comparações nesta skill usam os
   critérios técnicos demonstrados no curso, não só a preferência

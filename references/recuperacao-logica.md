@@ -37,6 +37,27 @@ as etapas (aquisição → exame → análise → laudo).
 - Ligação ao PC via USB só para leitura (Windows não altera).
 - Recomendado: copy+compare.
 
+### Caso real — a FR-100 queimada por fonte errada (M10-A2)
+
+A FR-100 do laboratório (12V/5A) foi ligada por engano na fonte da Data
+Copy King (19V/4,74A) — as fontes se parecem e estavam juntas. Sintoma:
+o LED da fonte apagava ao conectar (curto). Diagnóstico com o método de
+PCB do curso: multímetro na escala de diodo — os fusíveis estavam
+fechados, mas um diodo da linha de 12V tinha resistência muito baixa dos
+dois lados. Removido com Salva Chip (solda de baixa fusão, sem calor
+excessivo) e confirmado fora da placa: o curto era no componente, não na
+PCB. Teste sem o diodo: o LED ficou aceso e a FR-100 ligou — o mesmo
+princípio do reparo de emergência de PCB de HD (diodo de proteção pode
+ser removido para teste). Substituto temporário: um diodo de 12V retirado
+de uma PCB de HD, instalado com solda Best (Salva Chip só serve para
+remover, não fixa bem) e limpeza do fluxo com álcool isopropílico. A
+FR-100 voltou a funcionar e fez uma cópia de teste. **Não deixar o
+circuito sem o diodo de proteção em definitivo** — o instrutor ia pedir
+o esquema elétrico ao fornecedor para colocar o componente correto.
+FR-100 na época: ~R$3.000 (comprada por ~R$5.000 — preços de época).
+Lição: o diagnóstico de PCB serve também para reparar as suas próprias
+ferramentas — e fontes de tensão diferente precisam ser etiquetadas.
+
 ### FTK Imager (AccessData, grátis)
 
 - Add Evidence (physical / logical / image / pasta); imagem RAW/DD

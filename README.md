@@ -28,6 +28,9 @@ promete recuperação garantida.
   rachado, SSD com criptografia sem solução = irrecuperável.
 - **Orienta ransomware** (NoMoreRansom, não pagar) e destruição segura
   de dados (LGPD).
+- **Orienta o atendimento**: diagnóstico preciso exige o dispositivo em
+  mãos (orçamento à distância é impreciso) e o caminho recomendado é
+  começar a atender com lógico + eletrônico antes de montar a sala limpa.
 
 ## O que ela NÃO faz
 
@@ -52,8 +55,11 @@ sudo apt install gddrescue testdisk sleuthkit smartmontools hdparm
 ```
 
 Detalhes (o que cada ferramenta faz e as condições) em `SKILL.md`, na
-seção "Ferramentas". A parte física continua humana: nenhum software
-abre HD, solda ou troca cabeça.
+seção "Ferramentas" — incluindo a ordem de uso no fluxo lógico, com
+exemplos de comandos (`smartctl`, `ddrescue` com log, `sha256sum`,
+`testdisk`/`photorec`/`fls`/`icat` na imagem) e as travas (nunca
+trabalhar no original, nunca usar `dd` em disco com falha). A parte
+física continua humana: nenhum software abre HD, solda ou troca cabeça.
 
 ## Fonte
 
